@@ -373,7 +373,13 @@ class DiscountMateLangGraphWorkflow:
             if not products:
                 return "I could not find matching products."
             names = [p.get("product_name") for p in products[:5] if p.get("product_name")]
-            return "I found these matching products: " + ", ".join(names)
+            answer = "I found these matching products: " + ", ".join(names) + "."
+
+            question = data.get("clarification_question")
+            if question:
+                answer += " " + question
+
+            return answer
         return "Done."
 
     def _price_comparison_answer(self, data: Dict[str, Any]) -> str:
