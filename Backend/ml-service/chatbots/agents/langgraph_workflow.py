@@ -310,10 +310,17 @@ class DiscountMateLangGraphWorkflow:
             )
 
         product_name = self._extract_product_name(message)
+
         if product_name:
+            product_name, brand = self._extract_brand_and_product(product_name)
+
             return AgentToolCall(
                 tool="search_products",
-                arguments={"product_name": product_name, "limit": 5},
+                arguments={
+                    "product_name": product_name,
+                    "brand": brand,
+                    "limit": 5,
+                },
                 rationale="Product lookup request.",
             )
 
@@ -366,7 +373,13 @@ class DiscountMateLangGraphWorkflow:
             if not products:
                 return "I could not find matching products."
             names = [p.get("product_name") for p in products[:5] if p.get("product_name")]
-            return "I found these matching products: " + ", ".join(names)
+            answer = "I found these matching products: " + ", ".join(names) + "."
+
+            question = data.get("clarification_question")
+            if question:
+                answer += " " + question
+
+            return answer
         return "Done."
 
     def _price_comparison_answer(self, data: Dict[str, Any]) -> str:
@@ -424,6 +437,22 @@ class DiscountMateLangGraphWorkflow:
                 retailers.append(retailer)
         return retailers
 
+    def _extract_brand_and_product(self, product_name: str):
+        """Separate recognised brands from product queries."""
+
+        known_brands = ("Cadbury", "Nestle")
+
+        for brand in known_brands:
+            prefix = brand.lower() + " "
+
+            if product_name.lower().startswith(prefix):
+                remaining = product_name[len(brand):].strip()
+
+                if remaining:
+                    return remaining, brand
+
+        return product_name, None
+    
     def _extract_product_name(self, message: str) -> str:
         text = message.strip()
         text = re.sub(r"\b(at|from)\s+(coles|woolworths|woolies|iga)\b", " ", text, flags=re.I)

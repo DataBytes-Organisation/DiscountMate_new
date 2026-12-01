@@ -25,7 +25,23 @@ def run(arguments, repository=None) -> ToolResponse:
             category=args.category,
             limit=args.limit,
         )
-        return ToolResponse(success=True, tool=TOOL_NAME, data={"products": products})
+        data = {"products": products}
+
+        if (
+            not args.brand
+            and len(args.product_name.split()) == 1
+            and len(products) > 1
+            and all(
+                str(product.get("brand", "")).lower() == args.product_name.lower()
+                for product in products
+            )
+        ):
+            data["clarification_question"] = (
+                f"I found several {args.product_name} products. "
+                "Which one are you looking for?"
+            )
+
+        return ToolResponse(success=True, tool=TOOL_NAME, data=data)
     except ValidationError as exc:
         return ToolResponse(
             success=False,

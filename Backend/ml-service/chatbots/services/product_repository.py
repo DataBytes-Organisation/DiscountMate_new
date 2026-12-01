@@ -129,12 +129,67 @@ class MongoProductRepository:
             "image": 1,
         }
         docs = list(self.products_col.find(match, projection).limit(limit * 4))
+        ranking_product_name = product_name
+        ranking_brand = brand
+        if (
+            not brand
+            and len(product_name.split()) > 1
+            and not any(
+                str(doc.get(field) or "").strip().casefold()
+                == product_name.strip().casefold()
+                for doc in docs
+                for field in ("product_name", "name", "item_name")
+            )
+        ):
+            words = product_name.split()
+
+            for split_at in range(1, len(words)):
+                possible_brand = " ".join(words[:split_at])
+                possible_product = " ".join(words[split_at:])
+
+                fallback_match = dict(match)
+                fallback_match["brand"] = re.compile(
+                    f"^{_escape_regex(possible_brand)}$", re.I
+                )
+
+                product_regex = re.compile(
+                    _escape_regex(possible_product), re.I
+                )
+                fallback_match["$or"] = [
+                    {"product_name": product_regex},
+                    {"name": product_regex},
+                    {"item_name": product_regex},
+                ]
+
+                fallback_docs = list(
+                    self.products_col.find(
+                        fallback_match, projection
+                    ).limit(limit * 4)
+                )
+
+                if fallback_docs:
+                    docs = fallback_docs
+                    ranking_product_name = possible_product
+                    ranking_brand = possible_brand
+                    break
         ranked = [self._normalise_product(doc) for doc in docs]
+        if not brand and ranked:
+            exact_brand_matches = [
+                product
+                for product in ranked
+                if str(product.get("brand") or "").strip().lower()
+                == product_name.strip().lower()
+            ]
+
+            if exact_brand_matches:
+                ranked = exact_brand_matches
 
         if pack_size:
             ranked = self._rank_pack_size(ranked, pack_size)
         else:
-            ranked = self._score_products(ranked, product_name, brand)
+            ranked = self._score_products(
+                ranked, ranking_product_name, ranking_brand
+            )
 
         return ranked[:limit]
 
