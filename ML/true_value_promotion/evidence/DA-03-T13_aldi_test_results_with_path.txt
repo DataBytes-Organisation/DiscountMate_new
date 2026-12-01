@@ -1,0 +1,52 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.13.9, pytest-9.2.0, pluggy-1.7.0 -- /Users/senushi/Desktop/DiscountMate_new/.venv-tvp/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/senushi/Desktop/DiscountMate_new
+collecting ... collected 0 items / 6 errors
+
+==================================== ERRORS ====================================
+________ ERROR collecting ML/true_value_promotion/test_aldi_adapter.py _________
+ML/true_value_promotion/test_aldi_adapter.py:10: in <module>
+    raise RuntimeError(
+E   RuntimeError: Set ALDI_DATA_PATH to the Silver Layer fct_product_pricing CSV.
+______ ERROR collecting ML/true_value_promotion/test_aldi_base_scoring.py ______
+ML/true_value_promotion/test_aldi_base_scoring.py:14: in <module>
+    raise RuntimeError(
+E   RuntimeError: Set ALDI_DATA_PATH to the Silver Layer pricing CSV.
+____ ERROR collecting ML/true_value_promotion/test_aldi_category_mapping.py ____
+ImportError while importing test module '/Users/senushi/Desktop/DiscountMate_new/ML/true_value_promotion/test_aldi_category_mapping.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/opt/anaconda3/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ML/true_value_promotion/test_aldi_category_mapping.py:9: in <module>
+    from true_value_promotion.category_mapping import (
+E   ImportError: cannot import name 'add_aldi_categories' from 'true_value_promotion.category_mapping' (/Users/senushi/Desktop/DiscountMate_new/ML/true_value_promotion/category_mapping.py)
+__ ERROR collecting ML/true_value_promotion/test_aldi_feature_engineering.py ___
+ML/true_value_promotion/test_aldi_feature_engineering.py:13: in <module>
+    raise RuntimeError(
+E   RuntimeError: Set ALDI_DATA_PATH to the Silver Layer pricing CSV.
+_____ ERROR collecting ML/true_value_promotion/test_aldi_final_scoring.py ______
+ImportError while importing test module '/Users/senushi/Desktop/DiscountMate_new/ML/true_value_promotion/test_aldi_final_scoring.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/opt/anaconda3/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ML/true_value_promotion/test_aldi_final_scoring.py:6: in <module>
+    from true_value_promotion.category_mapping import add_aldi_categories
+E   ImportError: cannot import name 'add_aldi_categories' from 'true_value_promotion.category_mapping' (/Users/senushi/Desktop/DiscountMate_new/ML/true_value_promotion/category_mapping.py)
+_______ ERROR collecting ML/true_value_promotion/test_aldi_ingestion.py ________
+ML/true_value_promotion/test_aldi_ingestion.py:8: in <module>
+    raise RuntimeError(
+E   RuntimeError: Set ALDI_DATA_PATH to the Silver Layer fct_product_pricing CSV.
+=========================== short test summary info ============================
+ERROR ML/true_value_promotion/test_aldi_adapter.py - RuntimeError: Set ALDI_D...
+ERROR ML/true_value_promotion/test_aldi_base_scoring.py - RuntimeError: Set A...
+ERROR ML/true_value_promotion/test_aldi_category_mapping.py
+ERROR ML/true_value_promotion/test_aldi_feature_engineering.py - RuntimeError...
+ERROR ML/true_value_promotion/test_aldi_final_scoring.py
+ERROR ML/true_value_promotion/test_aldi_ingestion.py - RuntimeError: Set ALDI...
+!!!!!!!!!!!!!!!!!!! Interrupted: 6 errors during collection !!!!!!!!!!!!!!!!!!!!
+============================== 6 errors in 0.42s ===============================
