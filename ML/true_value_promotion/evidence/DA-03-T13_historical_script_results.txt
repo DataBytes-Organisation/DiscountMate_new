@@ -1,0 +1,22 @@
+=== Historical Context Score Tests ===
+
+Woolworths Full Cream Milk 2L
+  price_now: 2.0
+  expected: high (rare discount)
+  actual score: 0.875
+
+Cadbury Dairy Milk Chocolate Bar 50g
+  price_now: 2.0
+  expected: medium/low (frequent discount, normal for this product)
+  actual score: 0.5
+
+Woolworths Cavendish Bananas Each
+  price_now: 0.81
+  expected: low (this is the normal price, no discount)
+  actual score: 0.0
+
+Unknown Product Not In History
+  price_now: 5.0
+  expected: 0.5 (fallback, no history available)
+  actual score: 0.5
+

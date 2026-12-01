@@ -1,0 +1,7 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.13.9, pytest-9.2.0, pluggy-1.7.0 -- /Users/senushi/Desktop/DiscountMate_new/.venv-tvp/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/senushi/Desktop/DiscountMate_new
+collecting ... collected 0 items
+
+============================ no tests ran in 0.28s =============================

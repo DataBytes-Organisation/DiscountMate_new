@@ -1,0 +1,16 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.13.9, pytest-9.2.0, pluggy-1.7.0 -- /Users/senushi/Desktop/DiscountMate_new/.venv-tvp/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/senushi/Desktop/DiscountMate_new
+collecting ... collected 33 items / 1 error
+
+==================================== ERRORS ====================================
+_______ ERROR collecting ML/true_value_promotion/tests/test_ingestion.py _______
+ML/true_value_promotion/tests/test_ingestion.py:3: in <module>
+    coles, woolworths, iga = load_all_retailers()
+                             ^^^^^^^^^^^^^^^^^^^^
+E   TypeError: load_all_retailers() missing 3 required positional arguments: 'coles_path', 'woolworths_path', and 'iga_path'
+=========================== short test summary info ============================
+ERROR ML/true_value_promotion/tests/test_ingestion.py - TypeError: load_all_r...
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+=============================== 1 error in 0.41s ===============================
