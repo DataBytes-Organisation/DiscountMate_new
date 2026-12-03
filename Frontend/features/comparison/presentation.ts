@@ -6,11 +6,19 @@ import type {
 } from "../../types/Comparison";
 
 export function formatMoney(value: Money | null | undefined): string {
-   if (!value) return "Unavailable";
+   if (!value || typeof value.amount !== "string" || !value.amount.trim()) {
+        return "Unavailable";
+    }
+
+    const amount = Number(value.amount);
+
+    if (!Number.isFinite(amount)) {
+        return "Unavailable";
+    }
    return new Intl.NumberFormat("en-AU", {
       style: "currency",
       currency: value.currency,
-   }).format(Number(value.amount));
+   }).format(amount);
 }
 
 export function formatRetailerName(value: string | null | undefined): string {

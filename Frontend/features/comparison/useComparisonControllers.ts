@@ -28,9 +28,14 @@ export function useProductComparisonController() {
    const [searchLoading, setSearchLoading] = useState(false);
    const [searchError, setSearchError] = useState<string | null>(null);
    const [searchRevision, setSearchRevision] = useState(0);
+   const [completedSearch, setCompletedSearch] = useState<{
+      query: string;
+      revision: number;
+   } | null>(null);
 
    useEffect(() => {
       const trimmed = query.trim();
+      setCompletedSearch(null);
       if (trimmed.length < 2 || selectedProduct?.name === trimmed) {
          setResults([]);
          setSearchLoading(false);
@@ -43,7 +48,13 @@ export function useProductComparisonController() {
          setSearchLoading(true);
          void searchComparisonProducts(trimmed)
             .then((nextResults) => {
-               if (!cancelled) setResults(nextResults);
+               if (!cancelled) {
+                  setResults(nextResults);
+                  setCompletedSearch({
+                     query: trimmed,
+                     revision: searchRevision,
+                  });
+               }
             })
             .catch((cause) => {
                if (cancelled) return;
@@ -146,6 +157,10 @@ export function useProductComparisonController() {
    return {
       query, setQuery, results, selectedProduct, comparison, range, includeSimilar,
       retailerIds, availableRetailers, loading, error, errorCode, searchLoading, searchError,
+      searchCompleted: completedSearch !== null
+         && completedSearch.query === query.trim()
+         && completedSearch.revision === searchRevision
+         && selectedProduct?.name !== query.trim(),
       selectProduct, toggleSimilar, toggleRetailer, clearRetailers, clear, retry: load, retrySearch,
    };
 }

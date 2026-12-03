@@ -20,6 +20,7 @@ const mockProductController = {
    loading: false,
    error: null,
    searchLoading: false,
+   searchCompleted: false,
    searchError: null as string | null,
    selectProduct: jest.fn(),
    changeRange: jest.fn(),
@@ -63,7 +64,39 @@ describe("comparison components", () => {
          searchLoading: false,
          searchError: null,
       });
+      mockProductController.searchCompleted = false;
       mockProductController.retrySearch.mockClear();
+   });
+
+
+   it.each([
+      ["completed empty search", "unknown product", true, false, null, true],
+      ["pending search", "unknown product", false, false, null, false],
+      ["loading search", "unknown product", false, true, null, false],
+      ["failed search", "unknown product", false, false, "Search failed", false],
+      ["empty input", "", false, false, null, false],
+   ])("handles no-results feedback for %s", (
+      _name, query, searchCompleted, searchLoading, searchError, expected
+   ) => {
+      Object.assign(mockProductController, {
+         query,
+         results: [],
+         searchCompleted,
+         searchLoading,
+         searchError,
+      });
+
+      let tree: renderer.ReactTestRenderer;
+      act(() => { tree = renderer.create(<SingleProductComparison />); });
+
+      const text = JSON.stringify(tree!.toJSON());
+      const message = "No matching products found.";
+
+      if (expected) {
+         expect(text).toContain(message);
+      } else {
+         expect(text).not.toContain(message);
+      }
    });
 
    it("shows a failed product search and lets the user retry it", () => {
@@ -255,4 +288,213 @@ describe("comparison components", () => {
       mockShoppingLists.activeListId = null;
       Object.assign(mockProductController, { selectedProduct: null, comparison: null });
    });
+});
+
+describe("Single product unavailable retailer handling", () => {
+    it("displays clear reasons for unavailable retailer offers", () => {
+        const product = {
+            id: "product-1",
+            name: "Milk",
+            brand: "Demo",
+            categoryName: "Dairy",
+            packQuantity: "2",
+            packUom: "L",
+            imageUrl: null,
+        };
+
+        Object.assign(mockProductController, {
+            query: "",
+            results: [],
+            loading: false,
+            error: null,
+            searchLoading: false,
+            searchError: null,
+            selectedProduct: product,
+            comparison: {
+                comparisonProductId: product.id,
+                product,
+                offers: [],
+                unavailableRetailers: [
+                    {
+                        retailerId: "aldi",
+                        retailerName: "ALDI",
+                        reason: "no_exact_product_match",
+                    },
+                    {
+                        retailerId: "coles",
+                        retailerName: "Coles",
+                        reason: "incompatible_pack",
+                    },
+                    {
+                        retailerId: "woolworths",
+                        retailerName: "Woolworths",
+                        reason: "retailer_data_unavailable",
+                    },
+                    {
+                        retailerId: "iga",
+                        retailerName: "IGA",
+                        reason: "no_current_offer",
+                    },
+                ],
+                cheapest: null,
+                history: [],
+                historyObservationDays: 0,
+                forecasts: [],
+                advice: {
+                    type: "compare_offers",
+                    title: "Compare current offers",
+                    reason: "No compatible current offers are available.",
+                    basis: "no_offer",
+                },
+                alternatives: {
+                    sameProductOtherSizes: [],
+                    similarProducts: [],
+                },
+                dataWatermark: null,
+                calculationPolicyVersion: "test",
+                warnings: [],
+            },
+        });
+
+        let tree: renderer.ReactTestRenderer;
+
+        act(() => {
+            tree = renderer.create(<SingleProductComparison />);
+        });
+
+        const text = JSON.stringify(tree!.toJSON());
+
+        expect(text).toContain("No verified exact match");
+        expect(text).toContain("Incompatible pack");
+        expect(text).toContain("Retailer data unavailable");
+        expect(text).toContain("No current offer");
+        expect(text).toContain("Unavailable");
+        expect(text).not.toContain("Cheapest exact offer");
+
+        act(() => tree!.unmount());
+
+        Object.assign(mockProductController, {
+            selectedProduct: null,
+            comparison: null,
+        });
+    });
+});
+
+describe("Single product loading and error states", () => {
+    let tree: renderer.ReactTestRenderer | undefined;
+
+    const product = {
+        id: "product-1",
+        name: "Milk",
+        brand: "Demo",
+        categoryName: "Dairy",
+        packQuantity: "2",
+        packUom: "L",
+        imageUrl: null,
+    };
+
+    beforeEach(() => {
+        Object.assign(mockProductController, {
+            query: "Milk",
+            results: [],
+            selectedProduct: product,
+            comparison: null,
+            loading: false,
+            error: null,
+            searchLoading: false,
+            searchError: null,
+        });
+
+        mockProductController.retry.mockClear();
+    });
+
+    afterEach(() => {
+        if (tree) {
+            act(() => tree!.unmount());
+            tree = undefined;
+        }
+
+        Object.assign(mockProductController, {
+            query: "",
+            selectedProduct: null,
+            comparison: null,
+            loading: false,
+            error: null,
+        });
+    });
+
+    function renderComparison() {
+        act(() => {
+            tree = renderer.create(<SingleProductComparison />);
+        });
+
+        return JSON.stringify(tree!.toJSON());
+    }
+
+    it("shows a loading message while comparing a product", () => {
+        mockProductController.loading = true;
+
+        expect(renderComparison()).toContain("Loading comparison");
+    });
+
+    it("shows an error when product comparison fails", () => {
+        Object.assign(mockProductController, {
+            error: "Unable to compare this product.",
+        });
+
+        const text = renderComparison();
+
+        expect(text).toContain("Comparison unavailable");
+        expect(text).toContain("Unable to compare this product.");
+    });
+
+    it("allows the user to retry a failed product comparison", () => {
+        Object.assign(mockProductController, {
+            error: "Connection failed.",
+        });
+
+        renderComparison();
+
+        act(() => {
+            tree!.root.findByProps({
+                accessibilityLabel: "Retry",
+            }).props.onPress();
+        });
+
+        expect(mockProductController.retry).toHaveBeenCalledTimes(1);
+    });
+
+    it("shows a warning when refreshing an existing comparison fails", () => {
+        Object.assign(mockProductController, {
+            error: "Unable to refresh product comparison.",
+            comparison: {
+                comparisonProductId: product.id,
+                product,
+                offers: [],
+                unavailableRetailers: [],
+                cheapest: null,
+                history: [],
+                historyObservationDays: 0,
+                forecasts: [],
+                advice: {
+                    type: "compare_offers",
+                    title: "Compare current offers",
+                    reason: "No compatible current offers are available.",
+                    basis: "no_offer",
+                },
+                alternatives: {
+                    sameProductOtherSizes: [],
+                    similarProducts: [],
+                },
+                dataWatermark: null,
+                calculationPolicyVersion: "test",
+                warnings: [],
+            },
+        });
+
+        const text = renderComparison();
+
+        expect(text).toContain("Unable to refresh product comparison.");
+        expect(text).toContain("Compare retailers");
+    });
 });
