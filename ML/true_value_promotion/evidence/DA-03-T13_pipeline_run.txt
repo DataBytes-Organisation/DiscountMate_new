@@ -1,0 +1,33 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/senushi/Desktop/DiscountMate_new/ML/true_value_promotion/pipeline.py", line 179, in <module>
+    result = run_pipeline()
+  File "/Users/senushi/Desktop/DiscountMate_new/ML/true_value_promotion/pipeline.py", line 51, in run_pipeline
+    coles_raw = load_coles()
+  File "/Users/senushi/Desktop/DiscountMate_new/ML/true_value_promotion/ingestion.py", line 30, in load_coles
+    return pd.read_csv(path)
+           ~~~~~~~~~~~^^^^^^
+  File "/Users/senushi/Desktop/DiscountMate_new/.venv-tvp/lib/python3.13/site-packages/pandas/io/parsers/readers.py", line 1876, in read_csv
+    return _read(filepath_or_buffer, kwds)
+  File "/Users/senushi/Desktop/DiscountMate_new/.venv-tvp/lib/python3.13/site-packages/pandas/io/parsers/readers.py", line 425, in _read
+    parser = TextFileReader(filepath_or_buffer, **kwds)
+  File "/Users/senushi/Desktop/DiscountMate_new/.venv-tvp/lib/python3.13/site-packages/pandas/io/parsers/readers.py", line 2731, in __init__
+    self._engine = self._make_engine(f, self.engine)
+                   ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/Users/senushi/Desktop/DiscountMate_new/.venv-tvp/lib/python3.13/site-packages/pandas/io/parsers/readers.py", line 2998, in _make_engine
+    self.handles = get_handle(
+                   ~~~~~~~~~~^
+        f,
+        ^^
+    ...<6 lines>...
+        storage_options=self.options.get("storage_options", None),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/senushi/Desktop/DiscountMate_new/.venv-tvp/lib/python3.13/site-packages/pandas/io/common.py", line 954, in get_handle
+    handle = open(handle, ioargs.mode)
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/senushi/Desktop/DiscountMate_new/ML/true_value_promotion/data/coles_brands_20260504_053141.csv'
+
+=== STEP 1: INGESTION ===
+Loading retailer datasets...

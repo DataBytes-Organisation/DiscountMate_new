@@ -1,0 +1,76 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.13.9, pytest-9.2.0, pluggy-1.7.0 -- /Users/senushi/Desktop/DiscountMate_new/.venv-tvp/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/senushi/Desktop/DiscountMate_new
+collecting ... collected 0 items / 6 errors
+
+==================================== ERRORS ====================================
+________ ERROR collecting ML/true_value_promotion/test_aldi_adapter.py _________
+ImportError while importing test module '/Users/senushi/Desktop/DiscountMate_new/ML/true_value_promotion/test_aldi_adapter.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/opt/anaconda3/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ML/true_value_promotion/test_aldi_adapter.py:3: in <module>
+    from true_value_promotion.ingestion import load_aldi
+E   ModuleNotFoundError: No module named 'true_value_promotion'
+______ ERROR collecting ML/true_value_promotion/test_aldi_base_scoring.py ______
+ImportError while importing test module '/Users/senushi/Desktop/DiscountMate_new/ML/true_value_promotion/test_aldi_base_scoring.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/opt/anaconda3/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ML/true_value_promotion/test_aldi_base_scoring.py:3: in <module>
+    from true_value_promotion.ingestion import load_aldi
+E   ModuleNotFoundError: No module named 'true_value_promotion'
+____ ERROR collecting ML/true_value_promotion/test_aldi_category_mapping.py ____
+ImportError while importing test module '/Users/senushi/Desktop/DiscountMate_new/ML/true_value_promotion/test_aldi_category_mapping.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/opt/anaconda3/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ML/true_value_promotion/test_aldi_category_mapping.py:3: in <module>
+    from true_value_promotion.ingestion import load_aldi
+E   ModuleNotFoundError: No module named 'true_value_promotion'
+__ ERROR collecting ML/true_value_promotion/test_aldi_feature_engineering.py ___
+ImportError while importing test module '/Users/senushi/Desktop/DiscountMate_new/ML/true_value_promotion/test_aldi_feature_engineering.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/opt/anaconda3/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ML/true_value_promotion/test_aldi_feature_engineering.py:3: in <module>
+    from true_value_promotion.ingestion import load_aldi
+E   ModuleNotFoundError: No module named 'true_value_promotion'
+_____ ERROR collecting ML/true_value_promotion/test_aldi_final_scoring.py ______
+ImportError while importing test module '/Users/senushi/Desktop/DiscountMate_new/ML/true_value_promotion/test_aldi_final_scoring.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/opt/anaconda3/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ML/true_value_promotion/test_aldi_final_scoring.py:4: in <module>
+    from true_value_promotion.ingestion import load_aldi
+E   ModuleNotFoundError: No module named 'true_value_promotion'
+_______ ERROR collecting ML/true_value_promotion/test_aldi_ingestion.py ________
+ImportError while importing test module '/Users/senushi/Desktop/DiscountMate_new/ML/true_value_promotion/test_aldi_ingestion.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/opt/anaconda3/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ML/true_value_promotion/test_aldi_ingestion.py:1: in <module>
+    from true_value_promotion.ingestion import load_aldi
+E   ModuleNotFoundError: No module named 'true_value_promotion'
+=========================== short test summary info ============================
+ERROR ML/true_value_promotion/test_aldi_adapter.py
+ERROR ML/true_value_promotion/test_aldi_base_scoring.py
+ERROR ML/true_value_promotion/test_aldi_category_mapping.py
+ERROR ML/true_value_promotion/test_aldi_feature_engineering.py
+ERROR ML/true_value_promotion/test_aldi_final_scoring.py
+ERROR ML/true_value_promotion/test_aldi_ingestion.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 6 errors during collection !!!!!!!!!!!!!!!!!!!!
+============================== 6 errors in 0.40s ===============================

@@ -1,0 +1,11 @@
+.................................                                        [100%]
+=============================== warnings summary ===============================
+ML/true_value_promotion/ingestion.py:40: 1 warning
+ML/true_value_promotion/tests/test_cleaning.py: 6 warnings
+ML/true_value_promotion/tests/test_harmonisation.py: 7 warnings
+ML/true_value_promotion/tests/test_integration_pipeline.py: 1 warning
+  /Users/senushi/Desktop/DiscountMate_new/ML/true_value_promotion/ingestion.py:40: DtypeWarning: Columns (28: iga_unit_of_price_abbreviation, 64: iga_weight_increment_abbreviation, 65: iga_weight_increment_label, 68: iga_weight_increment_range, 70: iga_weight_increment_type, 71: iga_citrus_ad_ad_id) have mixed types. Specify dtype option on import or set low_memory=False.
+    return pd.read_csv(path)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+33 passed, 15 warnings in 129.16s (0:02:09)
