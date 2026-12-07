@@ -88,13 +88,12 @@ def validate_aldi_data(df):
 
     return True
 
-def load_all_retailers(
-    coles_path: str,
-    woolworths_path: str,
-    iga_path: str
-):
-    coles_df = load_coles(coles_path)
-    woolworths_df = load_woolworths(woolworths_path)
-    iga_df = load_iga(iga_path)
+
+def load_all_retailers():
+    """Load all three retailer datasets."""
+
+    coles_df = load_coles()
+    woolworths_df = load_woolworths()
+    iga_df = load_iga()
 
     return coles_df, woolworths_df, iga_df

@@ -116,3 +116,29 @@ The missing files have been raised with the project leadership team. Once an app
 ## 10. Conclusion
 
 DA-03-T13 confirmed that the existing TVP code is present and that several scoring components still operate correctly. However, the current repository is not fully reproducible because the required input datasets and a feature-specific requirements file are missing. The task also identified inconsistencies in the ingestion function and Aldi test imports that should be corrected before further integration and scoring improvements are completed.
+
+## Final Outcome
+
+The required Coles, Woolworths and IGA datasets were located in the approved Google Cloud Storage bucket. Their timestamps and schemas were checked against the fields required by the TVP cleaning and harmonisation code. Local copies were stored in the pipeline data directory and excluded from Git to prevent the source datasets from being committed.
+
+After the datasets were added, the full TVP pipeline completed successfully through ingestion, cleaning, harmonisation, scoring, promotion detection, final scoring and deal ranking.
+
+Two code issues were found while running the complete test suite:
+
+1. The `load_all_retailers()` function expected three file paths even though the retailer loading functions use the configured local data directory.
+2. IGA categories were stored as JSON strings, but the cleaning code only handled Python lists. Pandas 3 also returned the parsed size units using its newer string data type.
+
+I corrected the ingestion helper, added safe JSON parsing for IGA categories and made the size-unit output compatible with the existing pipeline tests.
+
+### Final Verification
+
+- Full TVP pipeline: completed successfully
+- Automated tests: 33 passed
+- Failed tests: 0
+- Source CSV files committed to Git: no
+- Remaining warning: mixed data types in several optional IGA columns
+- Follow-up issue: some records labelled as invalid promotions can still receive a Strong Deal label. This should be reviewed under the later TVP scoring tasks rather than DA-03-T13.
+
+## Conclusion
+
+DA-03-T13 is complete. The existing TVP pipeline can now be reproduced using the matching approved datasets, and all current automated tests pass.

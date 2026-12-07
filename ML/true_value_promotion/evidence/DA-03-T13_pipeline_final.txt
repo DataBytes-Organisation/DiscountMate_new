@@ -1,0 +1,130 @@
+/Users/senushi/Desktop/DiscountMate_new/ML/true_value_promotion/ingestion.py:40: DtypeWarning: Columns (28: iga_unit_of_price_abbreviation, 64: iga_weight_increment_abbreviation, 65: iga_weight_increment_label, 68: iga_weight_increment_range, 70: iga_weight_increment_type, 71: iga_citrus_ad_ad_id) have mixed types. Specify dtype option on import or set low_memory=False.
+  return pd.read_csv(path)
+
+=== STEP 1: INGESTION ===
+Loading retailer datasets...
+Raw datasets loaded successfully.
+
+=== STEP 2: CLEANING ===
+Cleaning completed.
+
+Coles cleaned sample:
+  brand_searched  productid  ...  size_value size_unit
+0          Coles    5191256  ...       250.0         g
+1          Coles    8150288  ...         3.0         l
+2          Coles    9006560  ...         1.0        kg
+3          Coles    4584071  ...         1.0      each
+4          Coles    9161519  ...       224.0      pack
+
+[5 rows x 38 columns]
+
+Woolworths cleaned sample:
+  brand_searched   stockcode  ...            timestamp    retailer
+0          Coles  1114830817  ...  2026-05-04 15:31:27  woolworths
+1          Coles  1127190213  ...  2026-05-04 15:31:27  woolworths
+2          Coles  1111404587  ...  2026-05-04 15:31:27  woolworths
+3          Coles  1118141455  ...  2026-05-04 15:31:27  woolworths
+4          Coles  1115990293  ...  2026-05-04 15:31:27  woolworths
+
+[5 rows x 49 columns]
+
+IGA cleaned sample:
+   iga_available  ...                 category
+0           True  ...  Baby Wipes and Changing
+1           True  ...  Baby Wipes and Changing
+2           True  ...  Baby Wipes and Changing
+3           True  ...  Baby Wipes and Changing
+4           True  ...               Salad Bags
+
+[5 rows x 70 columns]
+
+=== STEP 3: HARMONISATION ===
+Harmonising retailer datasets...
+Harmonisation completed.
+
+Unified harmonised sample:
+  retailer  product_id  ...       image_url promotiontype
+0    coles     5191256  ...  /5/5191256.jpg
+1    coles     8150288  ...  /8/8150288.jpg
+2    coles     9006560  ...  /9/9006560.jpg
+3    coles     4584071  ...  /4/4584071.jpg
+4    coles     9161519  ...  /9/9161519.jpg
+
+[5 rows x 13 columns]
+
+=== STEP 4: SCORING ===
+Running scoring pipeline...
+Scoring completed.
+
+Scored sample:
+  retailer  product_id  ...  confidence_score  tvp_score
+0    coles     5191256  ...               0.8      0.505
+1    coles     8150288  ...               0.8      0.505
+2    coles     9006560  ...               0.8      0.505
+3    coles     4584071  ...               0.8      0.505
+4    coles     9161519  ...               0.8      0.505
+
+[5 rows x 19 columns]
+
+=== STEP 5: PROMOTION DETECTION ===
+Running promotion detection...
+Promotion detection completed.
+
+Promotion sample:
+  retailer  product_id  ...  promotion_misleading promotion_label
+0    coles     5191256  ...                 False         invalid
+1    coles     8150288  ...                 False         invalid
+2    coles     9006560  ...                 False         invalid
+3    coles     4584071  ...                 False         invalid
+4    coles     9161519  ...                 False         invalid
+
+[5 rows x 25 columns]
+
+
+=== STEP 6: FINAL TVP SCORE ===
+      retailer    product_id  ...  final_tvp_score  rank
+16944    coles       1027727  ...         0.974715   1.0
+55035      iga  180000002069  ...         0.974653   2.0
+55021      iga  180000002073  ...         0.974027   3.0
+2596     coles       6335340  ...         0.955571   4.0
+5163     coles       6335340  ...         0.955067   5.0
+
+[5 rows x 5 columns]
+
+=== STEP 7: TOP DEALS (TOP 20) ===
+      retailer    product_id  ...  final_tvp_score  rank
+16944    coles       1027727  ...         0.974715   1.0
+55035      iga  180000002069  ...         0.974653   2.0
+55021      iga  180000002073  ...         0.974027   3.0
+2596     coles       6335340  ...         0.955571   4.0
+5163     coles       6335340  ...         0.955067   5.0
+13890    coles       1137226  ...         0.955000   6.0
+14991    coles       1518820  ...         0.955000   6.0
+13888    coles       1137088  ...         0.955000   6.0
+13889    coles       1137463  ...         0.955000   6.0
+55030      iga  180000002064  ...         0.953927   7.0
+55247      iga  180000005732  ...         0.951362   8.0
+55248      iga        307460  ...         0.945174   9.0
+3852     coles       2869015  ...         0.942324  10.0
+55384      iga  180000002082  ...         0.933788  11.0
+55036      iga  180000004325  ...         0.932139  12.0
+55380      iga   20000000511  ...         0.931923  13.0
+66164      iga        612768  ...         0.930601  14.0
+55390      iga  180000002104  ...         0.927000  15.0
+55381      iga   20000000512  ...         0.926561  16.0
+16122    coles       7870248  ...         0.925000  17.0
+
+[20 rows x 5 columns]
+
+=== STEP 8: DEAL LABELS ===
+      retailer  ...   deal_label
+16944    coles  ...  Strong Deal
+55035      iga  ...  Strong Deal
+55021      iga  ...  Strong Deal
+2596     coles  ...  Strong Deal
+5163     coles  ...  Strong Deal
+
+[5 rows x 4 columns]
+
+=== JSON OUTPUT (TOP DEALS) ===
+[{'retailer': 'coles', 'product_id': 1027727, 'name': 'Crispy Noodle Bites Red Curry Flavour', 'brand': 'Coles Asia', 'category': 'ASIAN FOODS', 'size_value': 70.0, 'size_unit': 'g', 'price_now': 1.0, 'price_was': 4.0, 'unit_price': 1.43, 'timestamp': '2026-05-04 17:44:42', 'image_url': '/1/1027727.jpg', 'promotiontype': '', 'discount_strength_score': 0.75, 'unit_price_fairness_score': 0.9988607594936709, 'historical_context_score': 0.5, 'category_relevance_score': 1.0, 'confidence_score': 1.0, 'tvp_score': 0.8247151898734177, 'promotion_valid': False, 'promotion_fake': False, 'promotion_weak': False, 'promotion_strong': True, 'promotion_misleading': False, 'promotion_label': 'invalid', 'final_tvp_score': 0.9747151898734178, 'rank': 1.0}, {'retailer': 'iga', 'product_id': 180000002069, 'name': 'Bakers Collection Gluten Free Gingerbread Shape', 'brand': 'Bakers Collection', 'category': 'Cookies and Donuts', 'size_value': 35.0, 'size_unit': 'g', 'price_now': 0.5, 'price_was': 2.5, 'unit_price': nan, 'timestamp': '2026-05-04 15:36:38', 'image_url': 'https://cdn.metcash.media/image/upload/w_1500,h_1500,c_pad,b_auto/igashop/images/180000002069.jpg', 'promotiontype': '', 'discount_strength_score': 0.8, 'unit_price_fairness_score': 0.9986139986139986, 'historical_context_score': 0.5, 'category_relevance_score': 1.0, 'confidence_score': 0.8, 'tvp_score': 0.8246534996534995, 'promotion_valid': False, 'promotion_fake': False, 'promotion_weak': False, 'promotion_strong': True, 'promotion_misleading': False, 'promotion_label': 'invalid', 'final_tvp_score': 0.9746534996534996, 'rank': 2.0}, {'retailer': 'iga', 'product_id': 180000002073, 'name': 'Bakers Collection Christmas Shortbread Selection Pack', 'brand': 'Bakers Collection', 'category': 'Cookies and Donuts', 'size_value': 480.0, 'size_unit': 'g', 'price_now': 4.0, 'price_was': 19.8, 'unit_price': nan, 'timestamp': '2026-05-04 15:36:37', 'image_url': 'https://cdn.metcash.media/image/upload/w_1500,h_1500,c_pad,b_auto/igashop/images/180000002073.jpg', 'promotiontype': '', 'discount_strength_score': 0.797979797979798, 'unit_price_fairness_score': 0.9993399993399993, 'historical_context_score': 0.5, 'category_relevance_score': 1.0, 'confidence_score': 0.8, 'tvp_score': 0.8240269190269189, 'promotion_valid': False, 'promotion_fake': False, 'promotion_weak': False, 'promotion_strong': True, 'promotion_misleading': False, 'promotion_label': 'invalid', 'final_tvp_score': 0.974026919026919, 'rank': 3.0}, {'retailer': 'coles', 'product_id': 6335340, 'name': 'Flip Top Glass Bottle 1l', 'brand': 'Cook & Dine', 'category': 'HOMEWARES', 'size_value': 1.0, 'size_unit': 'each', 'price_now': 0.87, 'price_was': 3.5, 'unit_price': 0.0, 'timestamp': '2026-05-04 16:06:45', 'image_url': '/6/6335340.jpg', 'promotiontype': '', 'discount_strength_score': 0.7514285714285714, 'unit_price_fairness_score': 1.0, 'historical_context_score': 0.5, 'category_relevance_score': 1.0, 'confidence_score': 0.8, 'tvp_score': 0.8055714285714286, 'promotion_valid': False, 'promotion_fake': False, 'promotion_weak': False, 'promotion_strong': True, 'promotion_misleading': False, 'promotion_label': 'invalid', 'final_tvp_score': 0.9555714285714286, 'rank': 4.0}, {'retailer': 'coles', 'product_id': 6335340, 'name': 'Flip Top Glass Bottle 1l', 'brand': 'Cook & Dine', 'category': 'HOMEWARES', 'size_value': 1.0, 'size_unit': 'each', 'price_now': 0.87, 'price_was': 3.5, 'unit_price': 0.0, 'timestamp': '2026-05-04 16:40:50', 'image_url': '/6/6335340.jpg', 'promotiontype': '', 'discount_strength_score': 0.7514285714285714, 'unit_price_fairness_score': 0.9979822784810126, 'historical_context_score': 0.5, 'category_relevance_score': 1.0, 'confidence_score': 0.8, 'tvp_score': 0.8050669981916816, 'promotion_valid': False, 'promotion_fake': False, 'promotion_weak': False, 'promotion_strong': True, 'promotion_misleading': False, 'promotion_label': 'invalid', 'final_tvp_score': 0.9550669981916816, 'rank': 5.0}]
