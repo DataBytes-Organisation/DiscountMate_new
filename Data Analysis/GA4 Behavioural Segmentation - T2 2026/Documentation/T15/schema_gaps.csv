@@ -1,0 +1,5 @@
+column,present_in
+avg_percent_scrolled,real only
+reporting_window_start,synthetic only
+reporting_window_end,synthetic only
+is_included_in_run,synthetic only

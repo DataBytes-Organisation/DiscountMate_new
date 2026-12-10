@@ -1,0 +1,17 @@
+column,dtype,unit,description,min,median,max,n_unique,missing,missing_pct,in_real_ga4_export
+sessions_count,int64,count,Number of sessions by the user in the reporting window.,1,4.0,8,8,0,0.0,True
+avg_engagement_time_sec,float64,seconds,Mean engaged time per session (GA4 engagement_time_msec / 1000).,5.0,130.39,300.0,1323,0,0.0,True
+pageviews_per_session,float64,pages/session,page_view events divided by sessions.,2.0,5.47,10.0,608,0,0.0,True
+compare_ratio,float64,proportion 0-1,Share of page views on price-comparison pages.,0.0,0.095,0.35,992,0,0.0,True
+specials_ratio,float64,proportion 0-1,Share of page views on specials/deals pages.,0.0,0.0856,0.35,975,0,0.0,True
+mylists_ratio,float64,proportion 0-1,Share of page views on shopping-list pages.,0.0,0.0298,0.3,756,0,0.0,True
+category_browse_ratio,float64,proportion 0-1,Share of page views on category browse pages.,0.0,0.118,0.25,1008,0,0.0,True
+product_detail_ratio,float64,proportion 0-1,Share of page views on product detail pages.,0.0,0.0724,0.3,991,0,0.0,True
+unique_pages_visited,int64,count,Distinct pages viewed in the window.,2,10.0,20,19,0,0.0,True
+browsing_entropy,float64,0-1 (normalised),How evenly views are spread across page types; 0 = one type only.,0.0,0.6007,0.85,1236,0,0.0,True
+days_since_first_visit,float64,days,Days from first visit to end of reporting window.,1.0,9.0,14.0,14,300,20.0,True
+days_since_last_activity,int64,days,Days from last activity to end of reporting window (recency).,0,2.0,10,11,0,0.0,True
+user_pseudo_id,str,ID,Anonymous user/device ID (GA4 user_pseudo_id). Synthetic IDs use syn_YYYYMMDD_NNNNNN.,,,,1500,0,0.0,True
+reporting_window_start,str,date,Start of the reporting window.,,,,1,0,0.0,False
+reporting_window_end,str,date,End of the reporting window.,,,,1,0,0.0,False
+is_included_in_run,int64,flag 0/1,Whether the user is eligible for the segmentation run.,1,1.0,1,1,0,0.0,False
