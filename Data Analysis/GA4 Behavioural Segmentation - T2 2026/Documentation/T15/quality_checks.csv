@@ -1,0 +1,13 @@
+check,result
+Duplicate user IDs,0
+Users with missing days_since_first_visit,300
+Users where last activity > first visit (impossible),0
+Users with any ratio outside 0-1,0
+Users whose ratios sum > 1,0
+Users with avg engagement < 10 sec,32
+"...of those, still flagged is_included_in_run = 1",32
+Users at engagement cap (= max value),19
+Distinct reporting windows,1
+Distinct is_included_in_run values,1
+Users with all page ratios = 0 (synthetic),0
+Users with all page ratios = 0 (real),13

@@ -1,0 +1,13 @@
+feature,real_median,syn_median,real_mean,syn_mean,real_min,syn_min,real_max,syn_max,syn_to_real_median_ratio
+sessions_count,1.0,4.0,1.667,3.921,1.0,1.0,5.0,8.0,4.0
+avg_engagement_time_sec,27.804,130.39,78.266,130.035,5.064,5.0,329.99,300.0,4.69
+pageviews_per_session,2.333,5.47,3.394,5.457,2.0,2.0,9.0,10.0,2.34
+compare_ratio,0.0,0.095,0.029,0.126,0.0,0.0,0.286,0.35,real median = 0
+specials_ratio,0.0,0.086,0.021,0.119,0.0,0.0,0.143,0.35,real median = 0
+mylists_ratio,0.0,0.03,0.004,0.072,0.0,0.0,0.091,0.3,real median = 0
+category_browse_ratio,0.0,0.118,0.082,0.114,0.0,0.0,0.429,0.25,real median = 0
+product_detail_ratio,0.0,0.072,0.023,0.094,0.0,0.0,0.273,0.3,real median = 0
+unique_pages_visited,3.0,10.0,3.762,9.87,2.0,2.0,14.0,20.0,3.33
+browsing_entropy,0.5,0.601,0.427,0.529,0.0,0.0,0.941,0.85,1.2
+days_since_first_visit,8.5,9.0,8.562,8.474,6.0,1.0,10.0,14.0,1.06
+days_since_last_activity,8.0,2.0,7.429,2.133,1.0,0.0,10.0,10.0,0.25
