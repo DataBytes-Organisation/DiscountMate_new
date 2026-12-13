@@ -118,3 +118,40 @@ describe("comparison presentation", () => {
       expect(formatRetailerName("coles")).toBe("Coles");
    });
 });
+
+describe("Invalid price formatting", () => {
+    it("handles non-numeric prices", () => {
+        expect(formatMoney({
+            amount: "not-a-price",
+            currency: "AUD",
+        })).toBe("Unavailable");
+    });
+
+    it("handles empty prices", () => {
+        expect(formatMoney({
+            amount: "",
+            currency: "AUD",
+        })).toBe("Unavailable");
+    });
+
+    it("handles whitespace-only prices", () => {
+        expect(formatMoney({
+            amount: "   ",
+            currency: "AUD",
+        })).toBe("Unavailable");
+    });
+
+    it("handles infinite prices", () => {
+        expect(formatMoney({
+            amount: "Infinity",
+            currency: "AUD",
+        })).toBe("Unavailable");
+    });
+
+    it("preserves valid zero prices", () => {
+        expect(formatMoney({
+            amount: "0",
+            currency: "AUD",
+        })).toBe("$0.00");
+    });
+});

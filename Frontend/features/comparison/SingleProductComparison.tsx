@@ -75,6 +75,17 @@ export function SingleProductComparison() {
                   </Pressable>
                </View>
             ) : null}
+            {controller.searchCompleted &&
+               !controller.searchLoading &&
+               !controller.searchError &&
+               controller.query.trim().length >= 2 &&
+               controller.selectedProduct?.name !== controller.query.trim() &&
+               controller.results.length === 0 ? (
+               <Text accessibilityLiveRegion="polite" className="mt-2 text-sm text-gray-500">
+                  No matching products found. Try a different product name.
+               </Text>
+            ) : null}
+
             {controller.results.length ? (
                <View accessibilityLabel="Product search results" accessibilityRole="list" className="mt-2">
                   <Card className="overflow-hidden">

@@ -142,6 +142,14 @@ export function GroceryListComparison() {
          {controller.run ? (
             <>
                {controller.run.warnings.map((warning) => <WarningBanner key={`${warning.section}-${warning.code}`} warning={warning} />)}
+               {controller.error ? (
+                  <WarningBanner warning={{
+                     section: "items",
+                     code: "refresh_failed",
+                     message: controller.error,
+                     severity: "warning",
+                  }} />
+               ) : null}
                {controller.loading ? <Text className="text-center text-xs text-gray-500">Refreshing this comparison…</Text> : null}
                {recommendedPlan ? <RecommendedPlan plan={recommendedPlan} /> : (
                   <EmptyState title="No basket plan available" body="The selected list does not currently have compatible retailer prices." />
@@ -169,7 +177,7 @@ export function GroceryListComparison() {
                                  <Text className="text-sm font-semibold text-gray-900">{item.name}</Text>
                                  <Text className="mt-1 text-xs text-gray-500">
                                     {result
-                                       ? `${formatRetailerName(result.retailerName)} · latest exact offer`
+                                       ? `${formatRetailerName(result.retailerName)} · ${result.substitution ? "substitution" : "latest exact offer"}`
                                        : formatResolutionReason(resolution?.resolutionReason)}
                                  </Text>
                               </View>
@@ -314,7 +322,7 @@ function BasketBreakdown({ plan }: { plan: ComparisonPlan }) {
                {items.map((item) => (
                   <View key={item.lineItemId || item.productId} className="flex-row items-center justify-between gap-3 border-t border-gray-100 px-5 py-3">
                      <View className="h-10 w-10 items-center justify-center overflow-hidden rounded-lg bg-gray-50">{item.imageUrl ? <Image source={{ uri: item.imageUrl }} className="h-10 w-10" resizeMode="contain" /> : <FontAwesome6 name="image" size={13} color="#CBD5E1" />}</View>
-                     <View className="flex-1"><Text className="text-sm text-gray-900">{item.productName}</Text><Text className="mt-1 text-xs text-gray-400">Exact match · qty {item.quantity}</Text></View>
+                     <View className="flex-1"><Text className="text-sm text-gray-900">{item.productName}</Text><Text className="mt-1 text-xs text-gray-400">{item.substitution ? "Substitution" : "Exact match"} · qty {item.quantity}</Text></View>
                      <Text className="text-sm font-bold text-gray-900">{formatMoney(item.price)}</Text>
                   </View>
                ))}
