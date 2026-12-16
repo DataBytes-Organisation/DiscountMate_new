@@ -12,9 +12,16 @@ interface BreadcrumbsProps {
    items?: BreadcrumbItem[];
    productName?: string;
    categoryName?: string;
+   categoryId?: string;
 }
 
-export default function Breadcrumbs({ items, productName, categoryName }: BreadcrumbsProps) {
+// Category names are stored in upper case (e.g. "PANTRY"); show them the same way
+// as the category page does ("Pantry").
+function toTitleCase(input: string): string {
+   return input.trim().toLowerCase().replace(/\b[a-z]/g, (m) => m.toUpperCase());
+}
+
+export default function Breadcrumbs({ items, productName, categoryName, categoryId }: BreadcrumbsProps) {
    const router = useRouter();
    const pathname = usePathname();
 
@@ -29,10 +36,12 @@ export default function Breadcrumbs({ items, productName, categoryName }: Breadc
          { label: "Home", path: "/" },
       ];
 
-      if (categoryName) {
+      if (categoryName && categoryName.trim()) {
+         // The category route (/category/[id]) expects the category id, not a name slug.
+         // Without an id the category is shown as plain text instead of a broken link.
          breadcrumbItems.push({
-            label: categoryName,
-            path: `/category/${categoryName.toLowerCase().replace(/\s+/g, "-")}`,
+            label: toTitleCase(categoryName),
+            path: categoryId ? `/category/${encodeURIComponent(categoryId)}` : undefined,
          });
       }
 

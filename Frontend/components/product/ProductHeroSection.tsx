@@ -1,13 +1,23 @@
-import React, { useMemo, useState, useEffect } from "react";
+import React, { useMemo, useState, useEffect, useRef } from "react";
 import { View, Text, Image, Pressable, ActivityIndicator } from "react-native";
 import FontAwesome6 from "react-native-vector-icons/FontAwesome6";
 import { API_URL } from "@/constants/Api";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
+import { htmlToText } from "@/utils/htmlToText";
+
+export type ProductSummary = {
+   productName: string | null;
+   categoryId: string | null;
+   categoryName: string | null;
+};
 
 interface ProductHeroSectionProps {
    productId?: string | string[];
    productName?: string;
+   // Called with the loaded product (or null if it could not be loaded),
+   // so the page can build the breadcrumb from real product data.
+   onProductLoaded?: (summary: ProductSummary | null) => void;
 }
 
 type ApiProduct = {
@@ -26,10 +36,13 @@ type ApiProduct = {
    unit_per_prod?: number | null;
    measurement?: string | null;
    gtin?: string | null;
+   category_id?: string | null;
+   category_name?: string | null;
 };
 
 export default function ProductHeroSection({
    productId,
+   onProductLoaded,
 }: ProductHeroSectionProps) {
    const router = useRouter();
    const [isFavorited, setIsFavorited] = useState(false);
@@ -39,6 +52,10 @@ export default function ProductHeroSection({
    const [erroredImageUris, setErroredImageUris] = useState<Record<string, true>>({});
 
    const resolvedProductId = Array.isArray(productId) ? productId[0] : productId;
+
+   // Keep the latest callback in a ref so it does not re-trigger the fetch effect.
+   const onProductLoadedRef = useRef(onProductLoaded);
+   onProductLoadedRef.current = onProductLoaded;
 
    const galleryImages = useMemo<
       Array<{ key: "front" | "back" | "side"; label: string; uri: string }>
@@ -69,9 +86,26 @@ export default function ProductHeroSection({
    const mainImageUri = selectedImageUri ?? galleryImages[0]?.uri ?? null;
 
    useEffect(() => {
+      // Each product id gets its own request. When the id changes (or the page
+      // unmounts) before the response arrives, the old request is aborted and its
+      // result is ignored, so a slow response can never overwrite a newer product.
+      const controller = new AbortController();
+      let isCurrent = true;
+
+      const clearProduct = () => {
+         setProduct(null);
+         setSelectedImageUri(null);
+         setErroredImageUris({});
+      };
+
       const fetchProduct = async () => {
+         // Clear the previous product right away so its data is never shown
+         // under a new id (while loading, or if the new request fails).
+         clearProduct();
+
          if (!resolvedProductId) {
             setLoading(false);
+            onProductLoadedRef.current?.(null);
             return;
          }
 
@@ -79,30 +113,51 @@ export default function ProductHeroSection({
             setLoading(true);
             // Backend route is GET /api/products/:id
             const response = await fetch(
-               `${API_URL}/products/${encodeURIComponent(resolvedProductId)}`
+               `${API_URL}/products/${encodeURIComponent(resolvedProductId)}`,
+               { signal: controller.signal }
             );
+
+            if (!isCurrent) return;
 
             if (response.ok) {
                const data = await response.json();
+               if (!isCurrent) return;
                setProduct(data);
                // Reset gallery state when new product is loaded
                const defaultUri =
                   data?.link_image || data?.image_link_back || data?.image_link_side || null;
                setSelectedImageUri(defaultUri);
                setErroredImageUris({});
+               onProductLoadedRef.current?.({
+                  productName: data?.product_name ?? null,
+                  categoryId: data?.category_id ?? null,
+                  categoryName: data?.category_name ?? null,
+               });
             } else {
                const errorText = await response.text();
+               if (!isCurrent) return;
                console.error("Failed to fetch product:", response.status, errorText);
                console.error("ProductId used:", resolvedProductId);
+               clearProduct();
+               onProductLoadedRef.current?.(null);
             }
          } catch (error) {
+            // An aborted request belongs to a product we have already left.
+            if (!isCurrent || (error as { name?: string })?.name === "AbortError") return;
             console.error("Error fetching product:", error);
+            clearProduct();
+            onProductLoadedRef.current?.(null);
          } finally {
-            setLoading(false);
+            if (isCurrent) setLoading(false);
          }
       };
 
       fetchProduct();
+
+      return () => {
+         isCurrent = false;
+         controller.abort();
+      };
    }, [resolvedProductId]);
 
    const currentPrice = typeof product?.current_price === "number" ? product.current_price : 0;
@@ -115,7 +170,8 @@ export default function ProductHeroSection({
 
    const displayProduct = {
       name: product?.product_name || "Product",
-      subtitle: product?.description || "Product description",
+      // Descriptions may contain retailer HTML; convert it to readable plain text.
+      subtitle: htmlToText(product?.description),
       brand: product?.brand || "Unknown Brand",
       sku: product?.product_code || "N/A",
       rating: 4.5,
@@ -249,7 +305,11 @@ export default function ProductHeroSection({
                      </Pressable>
                   </View>
 
-                  <Text className="text-gray-600 mt-1">{displayProduct.subtitle}</Text>
+                  {displayProduct.subtitle ? (
+                     <Text className="text-gray-600 mt-1">{displayProduct.subtitle}</Text>
+                  ) : (
+                     <Text className="text-gray-400 italic mt-1">No description available.</Text>
+                  )}
 
                   <Text className="text-gray-500 text-sm mt-1">
                      Brand: {displayProduct.brand} | SKU: {displayProduct.sku}
