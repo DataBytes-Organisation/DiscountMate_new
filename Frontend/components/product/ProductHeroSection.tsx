@@ -86,7 +86,23 @@ export default function ProductHeroSection({
    const mainImageUri = selectedImageUri ?? galleryImages[0]?.uri ?? null;
 
    useEffect(() => {
+      // Each product id gets its own request. When the id changes (or the page
+      // unmounts) before the response arrives, the old request is aborted and its
+      // result is ignored, so a slow response can never overwrite a newer product.
+      const controller = new AbortController();
+      let isCurrent = true;
+
+      const clearProduct = () => {
+         setProduct(null);
+         setSelectedImageUri(null);
+         setErroredImageUris({});
+      };
+
       const fetchProduct = async () => {
+         // Clear the previous product right away so its data is never shown
+         // under a new id (while loading, or if the new request fails).
+         clearProduct();
+
          if (!resolvedProductId) {
             setLoading(false);
             onProductLoadedRef.current?.(null);
@@ -97,11 +113,15 @@ export default function ProductHeroSection({
             setLoading(true);
             // Backend route is GET /api/products/:id
             const response = await fetch(
-               `${API_URL}/products/${encodeURIComponent(resolvedProductId)}`
+               `${API_URL}/products/${encodeURIComponent(resolvedProductId)}`,
+               { signal: controller.signal }
             );
+
+            if (!isCurrent) return;
 
             if (response.ok) {
                const data = await response.json();
+               if (!isCurrent) return;
                setProduct(data);
                // Reset gallery state when new product is loaded
                const defaultUri =
@@ -115,19 +135,29 @@ export default function ProductHeroSection({
                });
             } else {
                const errorText = await response.text();
+               if (!isCurrent) return;
                console.error("Failed to fetch product:", response.status, errorText);
                console.error("ProductId used:", resolvedProductId);
+               clearProduct();
                onProductLoadedRef.current?.(null);
             }
          } catch (error) {
+            // An aborted request belongs to a product we have already left.
+            if (!isCurrent || (error as { name?: string })?.name === "AbortError") return;
             console.error("Error fetching product:", error);
+            clearProduct();
             onProductLoadedRef.current?.(null);
          } finally {
-            setLoading(false);
+            if (isCurrent) setLoading(false);
          }
       };
 
       fetchProduct();
+
+      return () => {
+         isCurrent = false;
+         controller.abort();
+      };
    }, [resolvedProductId]);
 
    const currentPrice = typeof product?.current_price === "number" ? product.current_price : 0;
