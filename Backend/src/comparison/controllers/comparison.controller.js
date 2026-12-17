@@ -22,9 +22,78 @@ function getService() {
 
 async function searchProducts(req, res) {
   return handle(res, async () => {
-    const products = await getService().searchProducts(req.query.search, req.query.limit);
+    const { search, limit, retailers, minPrice, maxPrice, page } = req.query;
 
-    return res.json({ data: products });
+    if (
+      [retailers, minPrice, maxPrice, page].every(
+        (value) => value === undefined,
+      )
+    ) {
+      const products = await getService().searchProducts(search, limit);
+      return res.json({ data: products });
+    }
+
+    const retailerIds =
+      retailers === undefined
+        ? []
+        : String(retailers)
+            .split(",")
+            .map((value) => value.trim())
+            .filter(Boolean);
+
+    if (retailerIds.some((value) => !isUuid(value))) {
+      return res.status(400).json({
+        message: "Retailer filters must be UUIDs",
+        code: "validation_failed",
+      });
+    }
+
+    const decimal = /^\d+(?:\.\d+)?$/;
+    const lower = minPrice === undefined ? null : Number(minPrice);
+    const upper = maxPrice === undefined ? null : Number(maxPrice);
+
+    if (
+      (minPrice !== undefined &&
+        (typeof minPrice !== "string" ||
+          !decimal.test(minPrice) ||
+          !Number.isFinite(lower))) ||
+      (maxPrice !== undefined &&
+        (typeof maxPrice !== "string" ||
+          !decimal.test(maxPrice) ||
+          !Number.isFinite(upper))) ||
+      (lower !== null && upper !== null && lower > upper)
+    ) {
+      return res.status(400).json({
+        message:
+          "Use non-negative prices and make sure minPrice is no greater than maxPrice",
+        code: "validation_failed",
+      });
+    }
+
+    const pageNumber = page === undefined ? 1 : Number(page);
+
+    if (
+      (page !== undefined &&
+        (typeof page !== "string" || !/^\d+$/.test(page))) ||
+      !Number.isSafeInteger(pageNumber) ||
+      pageNumber < 1 ||
+      !Number.isSafeInteger((pageNumber - 1) * 30)
+    ) {
+      return res.status(400).json({
+        message:
+          "Page must be a positive whole number within the supported range",
+        code: "validation_failed",
+      });
+    }
+
+    const result = await getService().searchProducts(search, limit, {
+      retailerIds: retailerIds.length ? retailerIds : null,
+      minPrice: lower,
+      maxPrice: upper,
+      page: pageNumber,
+    });
+
+    return res.json(result);
   });
 }
 

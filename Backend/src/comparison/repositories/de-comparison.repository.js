@@ -27,39 +27,98 @@ class DeComparisonRepository {
     }
   }
 
-  async searchProducts(search, limit = 12) {
+  async searchProducts(search, limit = 12, filters) {
     this.requireDatabase();
-    const query = String(search || '').trim();
-    if (query.length < 2) return [];
-    const result = await this.db.query(`
-            SELECT product.product_id, product.product_name, product.brand_name,
-                   product.category_name, product.pack_quantity, product.pack_uom,
-                   product.image_url, product.source_product_id,
-                   coverage.available_retailers, coverage.offer_count
-            FROM silver.comparison_products product
-            JOIN LATERAL (
-                SELECT
-                    jsonb_agg(
-                        jsonb_build_object(
-                            'retailerId', offer.retailer_id,
-                            'retailerName', offer.retailer_name
-                        )
-                        ORDER BY offer.retailer_id
-                    ) AS available_retailers,
-                    count(*) AS offer_count
-                FROM silver.comparison_latest_offers offer
-                WHERE offer.product_id = product.product_id
-            ) coverage ON coverage.offer_count > 0
-            WHERE (product.product_name ILIKE $1 OR product.brand_name ILIKE $1 OR product.gtin = $2)
-            ORDER BY
-                CASE WHEN product.product_name ILIKE $3 THEN 0 ELSE 1 END,
-                coverage.offer_count DESC,
-                product.product_name,
-                product.product_id
-            LIMIT $4
-        `, [`%${query}%`, query, `${query}%`, Math.min(30, Math.max(1, Number(limit) || 12))]);
 
-    return result.rows.map(mapProduct);
+    const query = String(search || "").trim();
+    const pageSize = Math.min(30, Math.max(1, Math.trunc(Number(limit) || 12)));
+    const page = filters?.page ?? 1;
+    const offset = (page - 1) * pageSize;
+    const retailerIds = filters?.retailerIds ?? null;
+    const minPrice = filters?.minPrice ?? null;
+    const maxPrice = filters?.maxPrice ?? null;
+
+    if (query.length < 2 && !filters) return [];
+
+    const result = await this.db.query(
+      `
+      WITH matched AS (
+        SELECT product.product_id, product.product_name, product.brand_name,
+               product.category_name, product.pack_quantity, product.pack_uom,
+               product.image_url, product.source_product_id,
+               coverage.available_retailers, coverage.offer_count,
+               CASE WHEN product.product_name ILIKE $3 THEN 0 ELSE 1 END
+                 AS search_rank
+        FROM silver.comparison_products product
+        JOIN LATERAL (
+          SELECT jsonb_agg(
+                   jsonb_build_object(
+                     'retailerId', offer.retailer_id,
+                     'retailerName', offer.retailer_name
+                   )
+                   ORDER BY offer.retailer_id
+                 ) AS available_retailers,
+                 count(*) AS offer_count
+          FROM silver.comparison_latest_offers offer
+          WHERE offer.product_id = product.product_id
+        ) coverage ON coverage.offer_count > 0
+        WHERE (
+          $2::text = ''
+          OR product.product_name ILIKE $1
+          OR product.brand_name ILIKE $1
+          OR product.gtin = $2
+        )
+        AND (
+          ($4::uuid[] IS NULL AND $5::numeric IS NULL AND $6::numeric IS NULL)
+          OR EXISTS (
+            SELECT 1
+            FROM silver.comparison_latest_offers matched_offer
+            WHERE matched_offer.product_id = product.product_id
+              AND ($4::uuid[] IS NULL OR matched_offer.retailer_id = ANY($4::uuid[]))
+              AND ($5::numeric IS NULL OR matched_offer.price >= $5::numeric)
+              AND ($6::numeric IS NULL OR matched_offer.price <= $6::numeric)
+          )
+        )
+      ), paged AS (
+        SELECT *
+        FROM matched
+        ORDER BY search_rank, offer_count DESC, product_name, product_id
+        LIMIT $7 OFFSET $8
+      )
+      SELECT paged.*, totals.total_products
+      FROM (SELECT count(*) AS total_products FROM matched) totals
+      LEFT JOIN paged ON TRUE
+      ORDER BY paged.search_rank, paged.offer_count DESC,
+               paged.product_name, paged.product_id
+    `,
+      [
+        `%${query}%`,
+        query,
+        `${query}%`,
+        retailerIds,
+        minPrice,
+        maxPrice,
+        pageSize,
+        offset,
+      ],
+    );
+
+    const products = result.rows
+      .filter((row) => row.product_id != null)
+      .map(mapProduct);
+
+    if (!filters) return products;
+
+    const totalProducts = Number(result.rows[0]?.total_products ?? 0);
+    return {
+      data: products,
+      pagination: {
+        page,
+        limit: pageSize,
+        totalProducts,
+        totalPages: Math.ceil(totalProducts / pageSize),
+      },
+    };
   }
 
   async getProduct(productId) {
