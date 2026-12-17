@@ -190,8 +190,10 @@ function createComparisonService({
     });
   }
 
-  async function searchProducts(search, limit) {
-    return deRepository.withReadOnlySnapshot((repository) => repository.searchProducts(search, limit));
+  async function searchProducts(search, limit, filters) {
+    return deRepository.withReadOnlySnapshot((repository) =>
+      repository.searchProducts(search, limit, filters),
+    );
   }
 
   async function getRetailerCoverageDiagnostics() {
