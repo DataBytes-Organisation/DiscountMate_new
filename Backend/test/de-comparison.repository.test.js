@@ -433,7 +433,8 @@ test('product search ranks stronger retailer coverage ahead of equally relevant 
 
     await new DeComparisonRepository(db).searchProducts('apple');
 
-    assert.match(queries[0].sql, /coverage\.offer_count\s+DESC/);
+    assert.match(queries[0].sql, /CASE\s+WHEN\s+product\.product_name\s+ILIKE\s+\$3\s+THEN\s+0\s+ELSE\s+1\s+END\s+AS\s+search_rank\b/i);
+    assert.match(queries[0].sql, /ORDER BY\s+search_rank,\s*offer_count\s+DESC,\s*product_name,\s*product_id\s+LIMIT\b/i);
 });
 
 function alternativeRow({ id, name, brand, quantity, price, unitPrice }) {
