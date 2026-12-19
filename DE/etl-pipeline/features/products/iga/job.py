@@ -26,6 +26,10 @@ IGA_RUNNER = "products"
 IGA_MODEL = "products_iga"
 IGA_TIMEZONE = "Australia/Melbourne"
 IGA_COMPATIBILITY_COLUMNS = (
+    "barcode",
+    "iga_barcode",
+    "sku",
+    "iga_sku",
     "iga_product_id",
     "iga_productid",
     "brand_name",
